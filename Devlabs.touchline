@@ -1,0 +1,140 @@
+-- DevLabs UI Framework: Touchline Menu Component
+-- Optimized for Mobile/PC Executors
+
+local TouchlineMenu = {}
+TouchlineMenu.__index = TouchlineMenu
+
+function TouchlineMenu.new()
+    local self = setmetatable({}, TouchlineMenu)
+    
+    -- Core CoreGui Insertion
+    self.ScreenGui = Instance.new("ScreenGui")
+    self.ScreenGui.Name = "DevLabs_Touchline"
+    self.ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    
+    -- Protect GUI if executor supports it
+    if syn and syn.protect_gui then
+        syn.protect_gui(self.ScreenGui)
+    end
+    self.ScreenGui.Parent = game:GetService("CoreGui")
+    
+    self:BuildMainLayout()
+    return self
+end
+
+function TouchlineMenu:BuildMainLayout()
+    -- Main Canvas
+    self.MainFrame = Instance.new("Frame")
+    self.MainFrame.Name = "MainFrame"
+    self.MainFrame.Size = UDim2.new(0, 360, 0, 420)
+    self.MainFrame.Position = UDim2.new(0.5, -180, 0.5, -210)
+    self.MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    self.MainFrame.BorderSizePixel = 0
+    self.MainFrame.Active = true
+    self.MainFrame.Draggable = true -- Mobile-friendly basic drag
+    self.MainFrame.Parent = self.ScreenGui
+
+    -- Rounded Corners
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 8)
+    UICorner.Parent = self.MainFrame
+
+    -- Header Title
+    local Header = Instance.new("TextLabel")
+    Header.Name = "Header"
+    Header.Size = UDim2.new(1, 0, 0, 40)
+    Header.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
+    Header.Text = "  DEVLABS // TOUCHLINE"
+    Header.TextColor3 = Color3.fromRGB(240, 240, 240)
+    Header.Font = Enum.Font.GothamBold
+    Header.TextSize = 14
+    Header.TextXAlignment = Enum.TextXAlignment.Left
+    Header.Parent = self.MainFrame
+
+    local HeaderCorner = Instance.new("UICorner")
+    HeaderCorner.CornerRadius = UDim.new(0, 8)
+    HeaderCorner.Parent = Header
+
+    -- Container for Toggles
+    self.Container = Instance.new("ScrollingFrame")
+    self.Container.Name = "Container"
+    self.Container.Position = UDim2.new(0, 10, 0, 50)
+    self.Container.Size = UDim2.new(1, -20, 1, -60)
+    self.Container.BackgroundTransparency = 1
+    self.Container.ScrollBarThickness = 4
+    self.Container.CanvasSize = UDim2.new(0, 0, 0, 0)
+    self.Container.Parent = self.MainFrame
+
+    local UIListLayout = Instance.new("UIListLayout")
+    UIListLayout.Padding = UDim.new(0, 8)
+    UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    UIListLayout.Parent = self.Container
+end
+
+function TouchlineMenu:AddToggle(name, callback)
+    local ToggleButton = Instance.new("TextButton")
+    ToggleButton.Name = name
+    ToggleButton.Size = UDim2.new(1, 0, 0, 45)
+    ToggleButton.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    ToggleButton.Text = "  " .. name .. ": OFF"
+    ToggleButton.TextColor3 = Color3.fromRGB(180, 180, 180)
+    ToggleButton.Font = Enum.Font.GothamMedium
+    ToggleButton.TextSize = 13
+    ToggleButton.TextXAlignment = Enum.TextXAlignment.Left
+    ToggleButton.Parent = self.Container
+
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 6)
+    UICorner.Parent = ToggleButton
+
+    local enabled = false
+    ToggleButton.MouseButton1Click:Connect(function()
+        enabled = not enabled
+        if enabled then
+            ToggleButton.BackgroundColor3 = Color3.fromRGB(40, 60, 40)
+            ToggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+            ToggleButton.Text = "  " .. name .. ": ON"
+        else
+            ToggleButton.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+            ToggleButton.TextColor3 = Color3.fromRGB(180, 180, 180)
+            ToggleButton.Text = "  " .. name .. ": OFF"
+        end
+        task.spawn(callback, enabled)
+    end)
+    
+    -- Dynamically expand canvas height
+    self.Container.CanvasSize = UDim2.new(0, 0, 0, self.Container.UIListLayout.AbsoluteContentSize.Y + 20)
+end
+
+-- Initialize System Menu
+local Menu = TouchlineMenu.new()
+
+-- [[ Feature Implementation Stubs ]]
+
+-- 1. Reach Functionality
+Menu:AddToggle("Reach", function(state)
+    _G.ReachEnabled = state
+    while _G.ReachEnabled do
+        -- Mantık: Karakter hitbox veya top etkileşim alanını genişletme kodları buraya entegre edilecek
+        task.wait(0.1)
+    end
+end)
+
+-- 2. Air Dribble Functionality
+Menu:AddToggle("Air Dribble", function(state)
+    _G.AirDribbleEnabled = state
+    while _G.AirDribbleEnabled do
+        -- Mantık: Havada top takibi ve vektör sabitleme döngüsü
+        task.wait(0.05)
+    end
+end)
+
+-- 3. Avatar Steal Functionality
+Menu:AddToggle("Avatar Steal", function(state)
+    _G.AvatarStealEnabled = state
+    if state then
+        -- Mantık: Yakındaki oyuncuların görünüm ID'lerini çekme veya klonlama işlemi
+        print("Avatar Steal initialized.")
+    end
+end)
+
